@@ -699,7 +699,7 @@
 			</dict>
 			<dict>
 				<key>destinationuid</key>
-				<string>AF09AE5D-C351-4190-8AA6-B1924D88B22F</string>
+				<string>044626D6-C9C3-4A1C-8505-FDC336F0A7CF</string>
 				<key>modifiers</key>
 				<integer>0</integer>
 				<key>modifiersubtext</key>
@@ -1062,11 +1062,11 @@
 				<key>focusedappvariablename</key>
 				<string>focusedapp</string>
 				<key>hotkey</key>
-				<integer>0</integer>
+				<integer>118</integer>
 				<key>hotmod</key>
-				<integer>0</integer>
+				<integer>8388608</integer>
 				<key>hotstring</key>
-				<string></string>
+				<string>F4</string>
 				<key>leftcursor</key>
 				<false/>
 				<key>modsmode</key>
@@ -1354,6 +1354,27 @@
 		<dict>
 			<key>config</key>
 			<dict>
+				<key>lastpathcomponent</key>
+				<false/>
+				<key>onlyshowifquerypopulated</key>
+				<false/>
+				<key>removeextension</key>
+				<false/>
+				<key>text</key>
+				<string></string>
+				<key>title</key>
+				<string>{query}</string>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.notification</string>
+			<key>uid</key>
+			<string>044626D6-C9C3-4A1C-8505-FDC336F0A7CF</string>
+			<key>version</key>
+			<integer>1</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
 				<key>matchmode</key>
 				<integer>1</integer>
 				<key>matchstring</key>
@@ -1475,6 +1496,35 @@
 			<string>alfred.workflow.output.clipboard</string>
 			<key>uid</key>
 			<string>83A9C045-9885-4C76-B88D-DAC01E9528C0</string>
+			<key>version</key>
+			<integer>3</integer>
+		</dict>
+		<dict>
+			<key>config</key>
+			<dict>
+				<key>alignment</key>
+				<integer>0</integer>
+				<key>backgroundcolor</key>
+				<string></string>
+				<key>fadespeed</key>
+				<integer>0</integer>
+				<key>fillmode</key>
+				<integer>0</integer>
+				<key>font</key>
+				<string></string>
+				<key>ignoredynamicplaceholders</key>
+				<false/>
+				<key>largetypetext</key>
+				<string>{query}</string>
+				<key>textcolor</key>
+				<string></string>
+				<key>wrapat</key>
+				<integer>50</integer>
+			</dict>
+			<key>type</key>
+			<string>alfred.workflow.output.largetype</string>
+			<key>uid</key>
+			<string>2BBC59CE-C874-41C1-849E-D511D51C2CDE</string>
 			<key>version</key>
 			<integer>3</integer>
 		</dict>
@@ -2232,6 +2282,17 @@ file](https://github.com/chrisgrieser/alfred-bibtex-citation-picker/blob/main/CI
 			<key>ypos</key>
 			<real>935</real>
 		</dict>
+		<key>044626D6-C9C3-4A1C-8505-FDC336F0A7CF</key>
+		<dict>
+			<key>colorindex</key>
+			<integer>1</integer>
+			<key>note</key>
+			<string>error</string>
+			<key>xpos</key>
+			<real>600</real>
+			<key>ypos</key>
+			<real>470</real>
+		</dict>
 		<key>04E17547-EDD2-4C44-9F41-F15391DD8775</key>
 		<dict>
 			<key>colorindex</key>
@@ -2335,6 +2396,13 @@ file](https://github.com/chrisgrieser/alfred-bibtex-citation-picker/blob/main/CI
 			<real>1050</real>
 			<key>ypos</key>
 			<real>295</real>
+		</dict>
+		<key>2BBC59CE-C874-41C1-849E-D511D51C2CDE</key>
+		<dict>
+			<key>xpos</key>
+			<real>605</real>
+			<key>ypos</key>
+			<real>610</real>
 		</dict>
 		<key>2D72874E-4A27-4A0C-98B3-15EFBEBE1031</key>
 		<dict>

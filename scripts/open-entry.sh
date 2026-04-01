@@ -21,3 +21,5 @@ elif [[ "$open_entries_in" == "default app for .bib files" ]]; then
 	# shellcheck disable=2086
 	open "$LIBRARY" --env=LINE=$LINE_NO || open "$LIBRARY"
 fi
+
+echo "✅ Added: $CITEKEY"

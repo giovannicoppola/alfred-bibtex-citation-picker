@@ -82,17 +82,62 @@ function generateCitekey(authors, year, origyear) {
 function inputToEntryJson(input) {
 	const entry = {};
 
+	// Extract DOI from known publisher URLs
+	const urlDoiPatterns = [
+		/nature\.com\/articles\/(10\.\d{4,9}\/[-._;()/:A-Z0-9]+)/i,
+		/nature\.com\/articles\/(s\d+[-\w.]+)/i, // nature shorthand, prefix 10.1038/
+		/doi\.org\/(10\.\d{4,9}\/[-._;()/:A-Z0-9]+)/i,
+		/science\.org\/doi\/(10\.\d{4,9}\/[-._;()/:A-Z0-9]+)/i,
+		/cell\.com\/[^/]+\/(?:fulltext|abstract|pdf)\/(S\d{4}-\d{4}\(\d{2}\)\d{5}-\d)/i, // Cell/Elsevier PII
+		/onlinelibrary\.wiley\.com\/doi\/(10\.\d{4,9}\/[-._;()/:A-Z0-9]+)/i,
+		/springer\.com\/article\/(10\.\d{4,9}\/[-._;()/:A-Z0-9]+)/i,
+		/pnas\.org\/doi\/(10\.\d{4,9}\/[-._;()/:A-Z0-9]+)/i,
+		/ncbi\.nlm\.nih\.gov\/pmc\/articles\/(PMC\d+)/i,
+	];
+
+	let normalizedInput = input;
+
+	// PubMed URL: extract PMID and look up DOI via NCBI API
+	const pubmedMatch = input.match(/pubmed\.ncbi\.nlm\.nih\.gov\/(\d+)/i);
+	if (pubmedMatch) {
+		const pmid = pubmedMatch[1];
+		const pubmedResp = app.doShellScript(
+			`curl -sL "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?db=pubmed&id=${pmid}&retmode=json"`,
+		);
+		if (pubmedResp) {
+			const pubmedData = JSON.parse(pubmedResp);
+			const articleIds = pubmedData?.result?.[pmid]?.articleids || [];
+			const doiEntry = articleIds.find((/** @type {{ idtype: string; }} */ a) => a.idtype === "doi");
+			if (doiEntry) normalizedInput = doiEntry.value;
+		}
+	}
+
+	if (normalizedInput === input) {
+		for (const pattern of urlDoiPatterns) {
+			const match = input.match(pattern);
+			if (match) {
+				let extracted = match[1];
+				// Nature short form: s41588-026-02549-3 -> 10.1038/s41588-026-02549-3
+				if (/^s\d+/.test(extracted) && !extracted.startsWith("10.")) {
+					extracted = "10.1038/" + extracted;
+				}
+				normalizedInput = extracted;
+				break;
+			}
+		}
+	}
+
 	const doiRegex = /\b10.\d{4,9}\/[-._;()/:A-Z0-9]+(?=$|[?/ ])/i; // https://www.crossref.org/blog/dois-and-matching-regular-expressions/
 	const isbnRegex = /^[\d-]{9,40}$/;
-	const isDoi = doiRegex.test(input);
-	const isIsbn = isbnRegex.test(input);
+	const isDoi = doiRegex.test(normalizedInput);
+	const isIsbn = isbnRegex.test(normalizedInput);
 
 	if (!isDoi && !isIsbn) return "input invalid";
 
 	// DOI
 	// https://citation.crosscite.org/docs.html
 	if (isDoi) {
-		const doi = input.match(doiRegex);
+		const doi = normalizedInput.match(doiRegex);
 		if (!doi) return "DOI invalid";
 		const doiUrl = "https://doi.org/" + doi[0];
 
@@ -246,5 +291,30 @@ function run(argv) {
 	appendToFile(entryAsBibTex, libraryPath);
 
 	delay(0.1); // delay to ensure the file is written
-	return citekey; // pass to opening function in Alfred
+
+	// Build PDF URL from DOI
+	const pdfUrl = entry.doi ? "https://doi.org/" + entry.doi : "";
+
+	// Set alfredworkflow variables so downstream nodes can use {var:citekey} and {var:pdf_url}
+	// The "arg" (passed as {query}) is controlled by return_mode env var:
+	//   "key" (default) = citekey, "url" = PDF URL, "both" = citekey|url
+	let returnMode = "key";
+	try { returnMode = $.getenv("return_mode"); } catch (_) {}
+
+	let arg;
+	if (returnMode === "url") arg = pdfUrl;
+	else if (returnMode === "both") arg = citekey + "|" + pdfUrl;
+	else arg = citekey;
+
+	return JSON.stringify({
+		alfredworkflow: {
+			arg: arg,
+			variables: {
+				citekey: citekey,
+				pdf_url: pdfUrl,
+				doi: entry.doi || "",
+				title: entry.title || "",
+			},
+		},
+	});
 }
